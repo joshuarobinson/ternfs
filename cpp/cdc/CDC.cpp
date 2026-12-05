@@ -376,6 +376,7 @@ public:
         }
 
         if (!_shared.isLeader.load(std::memory_order_relaxed) && _logsDB.isLeader()) {
+            _logsDBLogIndex = _logsDB.getLastReleased();
             // If we've got dangling transactions, immediately start processing it
             auto bootstrap = CDCLogEntry::prepareBootstrapEntry();
             auto& entry = entries.emplace_back();
