@@ -17,6 +17,7 @@
 #include "rs.h"
 #include "file.h"
 #include "dir.h"
+#include "policy_decode.h"
 
 int ternfs_mtu = TERNFS_DEFAULT_MTU;
 int ternfs_default_mtu = TERNFS_DEFAULT_MTU;
@@ -623,30 +624,8 @@ int ternfs_shard_parse_getattr_dir(
     ternfs_stat_directory_resp_get_owner(&ctx, resp_mtime, resp_owner);
     ternfs_stat_directory_resp_get_info(&ctx, resp_owner, resp_info);
     ternfs_directory_info_get_entries(&ctx, resp_info, entries);
-    int i;
-    for (i = 0; i < entries.len; i++) {
-        ternfs_directory_info_entry_get_start(&ctx, entry_start);
-        ternfs_directory_info_entry_get_tag(&ctx, entry_start, tag);
-        ternfs_directory_info_entry_get_body(&ctx, tag, body);
-        ternfs_directory_info_entry_get_end(&ctx, body, entry_end);
-        ternfs_bincode_get_finish_list_el(entry_end);
-        if (tag.x == BLOCK_POLICY_TAG) {
-            block_policies->len = body.str.len;
-            memcpy(block_policies->body, body.str.buf, body.str.len);
-        }
-        if (tag.x == SPAN_POLICY_TAG) {
-            span_policies->len = body.str.len;
-            memcpy(span_policies->body, body.str.buf, body.str.len);
-        }
-        if (tag.x == STRIPE_POLICY_TAG) {
-            stripe_policy->len = body.str.len;
-            memcpy(stripe_policy->body, body.str.buf, body.str.len);
-        }
-        if (tag.x == SNAPSHOT_POLICY_TAG) {
-            snapshot_policy->len = body.str.len;
-            memcpy(snapshot_policy->body, body.str.buf, body.str.len);
-        }
-    }
+    ternfs_decode_dir_policies(
+        &ctx, entries.len, block_policies, span_policies, stripe_policy, snapshot_policy);
     ternfs_directory_info_get_end(&ctx, entries, info_end);
     ternfs_stat_directory_resp_get_end(&ctx, info_end, end);
     ternfs_stat_directory_resp_get_finish(&ctx, end);

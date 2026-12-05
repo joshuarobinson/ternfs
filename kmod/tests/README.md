@@ -11,6 +11,14 @@ TernFS cluster. Build against the kernel used by a disposable test VM:
 make -C /path/to/kernel/build M="$PWD/kmod/tests" modules
 ```
 
+The directory-policy decoder test rejects truncated tags, lengths and bodies
+before copying policy bytes, and checks valid entries and error propagation:
+
+```sh
+./kmod/tests/run_module_test.sh ./kmod/tests/ternfs-policy-decode-test.ko \
+    ternfs_policy_decode_test 'ternfs-policy-decode-test: PASS'
+```
+
 Run a test module as root with the reusable log-checking wrapper:
 
 ```sh
