@@ -1449,8 +1449,9 @@ func (v *ReadDirResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Results, len1)
+	bincode.EnsureLength(&v.Results, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Results)
 		if err := v.Results[i].Unpack(r); err != nil {
 			return err
 		}
@@ -1582,8 +1583,9 @@ func (v *AddSpanInitiateReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blacklist, len1)
+	bincode.EnsureLength(&v.Blacklist, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blacklist)
 		if err := v.Blacklist[i].Unpack(r); err != nil {
 			return err
 		}
@@ -1601,8 +1603,9 @@ func (v *AddSpanInitiateReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Crcs, len2)
+	bincode.EnsureLength(&v.Crcs, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.Crcs)
 		if err := bincode.UnpackScalar(r, (*uint32)(&v.Crcs[i])); err != nil {
 			return err
 		}
@@ -1632,8 +1635,9 @@ func (v *AddSpanInitiateResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks, len1)
+	bincode.EnsureLength(&v.Blocks, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks)
 		if err := v.Blocks[i].Unpack(r); err != nil {
 			return err
 		}
@@ -1681,8 +1685,9 @@ func (v *AddSpanCertifyReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Proofs, len1)
+	bincode.EnsureLength(&v.Proofs, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Proofs)
 		if err := v.Proofs[i].Unpack(r); err != nil {
 			return err
 		}
@@ -1883,8 +1888,9 @@ func (v *LocalFileSpansResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -1893,8 +1899,9 @@ func (v *LocalFileSpansResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Spans, len2)
+	bincode.EnsureLength(&v.Spans, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.Spans)
 		if err := v.Spans[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2146,8 +2153,9 @@ func (v *FullReadDirResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Results, len1)
+	bincode.EnsureLength(&v.Results, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Results)
 		if err := v.Results[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2468,8 +2476,9 @@ func (v *FileSpansResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2478,8 +2487,9 @@ func (v *FileSpansResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Spans, len2)
+	bincode.EnsureLength(&v.Spans, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.Spans)
 		if err := v.Spans[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2527,8 +2537,9 @@ func (v *AddSpanLocationReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks1, len1)
+	bincode.EnsureLength(&v.Blocks1, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks1)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.Blocks1[i])); err != nil {
 			return err
 		}
@@ -2675,8 +2686,9 @@ func (v *GetLinkEntriesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Entries, len1)
+	bincode.EnsureLength(&v.Entries, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Entries)
 		if err := v.Entries[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2769,8 +2781,9 @@ func (v *VisitDirectoriesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Ids, len1)
+	bincode.EnsureLength(&v.Ids, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Ids)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.Ids[i])); err != nil {
 			return err
 		}
@@ -2830,8 +2843,9 @@ func (v *VisitFilesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Ids, len1)
+	bincode.EnsureLength(&v.Ids, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Ids)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.Ids[i])); err != nil {
 			return err
 		}
@@ -2891,8 +2905,9 @@ func (v *VisitTransientFilesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Files, len1)
+	bincode.EnsureLength(&v.Files, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Files)
 		if err := v.Files[i].Unpack(r); err != nil {
 			return err
 		}
@@ -2952,8 +2967,9 @@ func (v *RemoveSpanInitiateResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks, len1)
+	bincode.EnsureLength(&v.Blocks, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks)
 		if err := v.Blocks[i].Unpack(r); err != nil {
 			return err
 		}
@@ -3001,8 +3017,9 @@ func (v *RemoveSpanCertifyReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Proofs, len1)
+	bincode.EnsureLength(&v.Proofs, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Proofs)
 		if err := v.Proofs[i].Unpack(r); err != nil {
 			return err
 		}
@@ -3116,8 +3133,9 @@ func (v *ReplaceBlocksReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks, len1)
+	bincode.EnsureLength(&v.Blocks, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks)
 		if err := v.Blocks[i].Unpack(r); err != nil {
 			return err
 		}
@@ -3183,8 +3201,9 @@ func (v *BlockServiceFilesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.FileIds, len1)
+	bincode.EnsureLength(&v.FileIds, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.FileIds)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.FileIds[i])); err != nil {
 			return err
 		}
@@ -3367,8 +3386,9 @@ func (v *SwapSpansReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks1, len1)
+	bincode.EnsureLength(&v.Blocks1, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks1)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.Blocks1[i])); err != nil {
 			return err
 		}
@@ -3383,8 +3403,9 @@ func (v *SwapSpansReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks2, len2)
+	bincode.EnsureLength(&v.Blocks2, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.Blocks2)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.Blocks2[i])); err != nil {
 			return err
 		}
@@ -4254,8 +4275,9 @@ func (v *DirectoryInfo) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Entries, len1)
+	bincode.EnsureLength(&v.Entries, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Entries)
 		if err := v.Entries[i].Unpack(r); err != nil {
 			return err
 		}
@@ -4614,8 +4636,9 @@ func (v *FetchedBlocksSpan) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks, len1)
+	bincode.EnsureLength(&v.Blocks, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks)
 		if err := v.Blocks[i].Unpack(r); err != nil {
 			return err
 		}
@@ -4624,8 +4647,9 @@ func (v *FetchedBlocksSpan) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.StripesCrc, len2)
+	bincode.EnsureLength(&v.StripesCrc, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.StripesCrc)
 		if err := bincode.UnpackScalar(r, (*uint32)(&v.StripesCrc[i])); err != nil {
 			return err
 		}
@@ -4690,8 +4714,9 @@ func (v *FetchedBlockServices) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Blocks, len1)
+	bincode.EnsureLength(&v.Blocks, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Blocks)
 		if err := v.Blocks[i].Unpack(r); err != nil {
 			return err
 		}
@@ -4700,8 +4725,9 @@ func (v *FetchedBlockServices) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len2); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.StripesCrc, len2)
+	bincode.EnsureLength(&v.StripesCrc, 0)
 	for i := 0; i < len2; i++ {
+		bincode.GrowOne(&v.StripesCrc)
 		if err := bincode.UnpackScalar(r, (*uint32)(&v.StripesCrc[i])); err != nil {
 			return err
 		}
@@ -4727,8 +4753,9 @@ func (v *FetchedLocations) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Locations, len1)
+	bincode.EnsureLength(&v.Locations, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Locations)
 		if err := v.Locations[i].Unpack(r); err != nil {
 			return err
 		}
@@ -5098,8 +5125,9 @@ func (v *SpanPolicy) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Entries, len1)
+	bincode.EnsureLength(&v.Entries, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Entries)
 		if err := v.Entries[i].Unpack(r); err != nil {
 			return err
 		}
@@ -5125,8 +5153,9 @@ func (v *BlockPolicy) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Entries, len1)
+	bincode.EnsureLength(&v.Entries, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Entries)
 		if err := v.Entries[i].Unpack(r); err != nil {
 			return err
 		}
@@ -5578,8 +5607,9 @@ func (v *LocalShardsResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Shards, len1)
+	bincode.EnsureLength(&v.Shards, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Shards)
 		if err := v.Shards[i].Unpack(r); err != nil {
 			return err
 		}
@@ -5753,8 +5783,9 @@ func (v *LocalChangedBlockServicesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -5916,8 +5947,9 @@ func (v *LocationsResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Locations, len1)
+	bincode.EnsureLength(&v.Locations, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Locations)
 		if err := v.Locations[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6037,8 +6069,9 @@ func (v *RegisterBlockServicesReq) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6110,8 +6143,9 @@ func (v *ChangedBlockServicesAtLocationResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6159,8 +6193,9 @@ func (v *ShardsAtLocationResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Shards, len1)
+	bincode.EnsureLength(&v.Shards, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Shards)
 		if err := v.Shards[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6298,8 +6333,9 @@ func (v *AllRegistryReplicasDEPRECATEDResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Replicas, len1)
+	bincode.EnsureLength(&v.Replicas, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Replicas)
 		if err := v.Replicas[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6347,8 +6383,9 @@ func (v *ShardBlockServicesDEPRECATEDResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.BlockServices[i])); err != nil {
 			return err
 		}
@@ -6390,8 +6427,9 @@ func (v *CdcReplicasDEPRECATEDResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Replicas, len1)
+	bincode.EnsureLength(&v.Replicas, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Replicas)
 		if err := v.Replicas[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6433,8 +6471,9 @@ func (v *AllShardsDEPRECATEDResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Shards, len1)
+	bincode.EnsureLength(&v.Shards, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Shards)
 		if err := v.Shards[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6584,8 +6623,9 @@ func (v *ShardBlockServicesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6627,8 +6667,9 @@ func (v *AllCdcDEPRECATEDResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Replicas, len1)
+	bincode.EnsureLength(&v.Replicas, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Replicas)
 		if err := v.Replicas[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6718,8 +6759,9 @@ func (v *AllBlockServicesDeprecatedResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6761,8 +6803,9 @@ func (v *AllBlockServicesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -6954,8 +6997,9 @@ func (v *BlockServicesNeedingMigrationDeprecatedResp) Unpack(r io.Reader) error 
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.BlockServices[i])); err != nil {
 			return err
 		}
@@ -7009,8 +7053,9 @@ func (v *AllRegistryReplicasResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Replicas, len1)
+	bincode.EnsureLength(&v.Replicas, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Replicas)
 		if err := v.Replicas[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7070,8 +7115,9 @@ func (v *AllShardsResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Shards, len1)
+	bincode.EnsureLength(&v.Shards, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Shards)
 		if err := v.Shards[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7125,8 +7171,9 @@ func (v *AllCdcResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Replicas, len1)
+	bincode.EnsureLength(&v.Replicas, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Replicas)
 		if err := v.Replicas[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7180,8 +7227,9 @@ func (v *ChangedBlockServicesDeprecatedResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7223,8 +7271,9 @@ func (v *BlockServiceAvailableSpaceDeprecatedResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7278,8 +7327,9 @@ func (v *ChangedBlockServicesResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength32(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7327,8 +7377,9 @@ func (v *BlockServicesNeedingMigrationResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength32(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := bincode.UnpackScalar(r, (*uint64)(&v.BlockServices[i])); err != nil {
 			return err
 		}
@@ -7370,8 +7421,9 @@ func (v *BlockServiceAvailableSpaceResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength32(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.BlockServices, len1)
+	bincode.EnsureLength(&v.BlockServices, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.BlockServices)
 		if err := v.BlockServices[i].Unpack(r); err != nil {
 			return err
 		}
@@ -7413,8 +7465,9 @@ func (v *LocalShardReplicasResp) Unpack(r io.Reader) error {
 	if err := bincode.UnpackLength(r, &len1); err != nil {
 		return err
 	}
-	bincode.EnsureLength(&v.Shards, len1)
+	bincode.EnsureLength(&v.Shards, 0)
 	for i := 0; i < len1; i++ {
+		bincode.GrowOne(&v.Shards)
 		if err := v.Shards[i].Unpack(r); err != nil {
 			return err
 		}

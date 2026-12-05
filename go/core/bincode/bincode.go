@@ -185,6 +185,16 @@ func EnsureLength[T any](xs *[]T, l int) {
 	}
 }
 
+// GrowOne reuses the next element when possible, preserving its nested buffers.
+// New storage grows geometrically rather than trusting a wire list length.
+func GrowOne[T any](xs *[]T) {
+	if len(*xs) < cap(*xs) {
+		*xs = (*xs)[:len(*xs)+1]
+	} else {
+		*xs = append(*xs, *new(T))
+	}
+}
+
 func Pack(v Packable) ([]byte, error) {
 	buf := bytes.NewBuffer([]byte{})
 	if err := v.Pack(buf); err != nil {

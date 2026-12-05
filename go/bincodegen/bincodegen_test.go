@@ -35,6 +35,8 @@ func TestLen32Codegen(t *testing.T) {
 	expectContains(t, "go", goOut.String(),
 		"bincode.PackLength(w, len1)", "bincode.UnpackLength(r, &len1)",
 		"bincode.PackLength32(w, len2)", "bincode.UnpackLength32(r, &len2)",
+		"bincode.EnsureLength(&v.Narrow, 0)", "bincode.GrowOne(&v.Narrow)",
+		"bincode.EnsureLength(&v.Wide, 0)", "bincode.GrowOne(&v.Wide)",
 		"bincode.PackBlob32(w, v.Data)", "bincode.UnpackBlob32(r, &v.Data)")
 
 	hpp, cpp := new(bytes.Buffer), new(bytes.Buffer)

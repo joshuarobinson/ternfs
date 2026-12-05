@@ -158,10 +158,11 @@ func (cg *goCodegen) gen(expr *subexpr) {
 			cg.uline(fmt.Sprintf("var %s int", lenVar))
 			cg.ustep(fmt.Sprintf("bincode.UnpackLength%s(r, &%s)", lenSuffix, lenVar))
 			// handle body
-			cg.uline(fmt.Sprintf("bincode.EnsureLength(&%s, %s)", expr.fld, lenVar))
+			cg.uline(fmt.Sprintf("bincode.EnsureLength(&%s, 0)", expr.fld))
 			loop := fmt.Sprintf("for i := 0; i < %s; i++ {", lenVar)
 			cg.pline(loop)
 			cg.uline(loop)
+			cg.uline(fmt.Sprintf("\tbincode.GrowOne(&%s)", expr.fld))
 			cg.genInSlice(&subexpr{
 				typ: elem,
 				fld: fmt.Sprintf("%s[i]", expr.fld),
