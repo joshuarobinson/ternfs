@@ -85,7 +85,7 @@ ternfs-client-clean:
 	rm -f $(MODULE_OUTPUTS) $(addprefix tests/,$(MODULE_OUTPUTS))
 
 
-bincode_tests: bincode_tests.c bincodegen.h bincode.h
+bincode_tests: bincode_tests.c bincodegen.h bincode.h span_validation.h
 	gcc -Wall -g -O2 -fsanitize=undefined,address -fno-sanitize-recover=all bincode_tests.c -o bincode_tests
 
 registry_tests: registry_tests.c registry_dns.h

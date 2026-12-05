@@ -73,6 +73,7 @@ static inline void put_unaligned_be32(u32 x, void* p) {
 }
 
 #include "bincode.h"
+#include "span_validation.h"
 
 static int validate_fetched_blocks_span(char* buf, size_t len) {
     struct ternfs_bincode_get_ctx ctx = {
@@ -102,6 +103,21 @@ static int validate_fetched_blocks_span(char* buf, size_t len) {
 }
 
 int main(void) {
+    {
+        // These dimensions previously wrapped the readers' u32 stripe width.
+        BUG_ON(ternfs_valid_stripe_size(0x80000000u, 2));
+        BUG_ON(ternfs_valid_stripe_size(0x80001000u, 2));
+        BUG_ON(ternfs_valid_stripe_size(0, 1));
+        BUG_ON(ternfs_valid_stripe_size(4096, 0));
+        for (u8 data_blocks = 1; data_blocks <= 10; data_blocks++) {
+            u32 max_cell_size = (UINT32_MAX / data_blocks) & ~4095u;
+            BUG_ON(!ternfs_valid_stripe_size(max_cell_size, data_blocks));
+            if (data_blocks > 1) {
+                BUG_ON(ternfs_valid_stripe_size(max_cell_size + 4096, data_blocks));
+            }
+        }
+    }
+
     {
         // parity=(D=10,P=6), stripes, cell_size, blocks.len, blocks, stripes_crc.len
         char buf[10 + TERNFS_FETCHED_BLOCK_SIZE*16] = {0};

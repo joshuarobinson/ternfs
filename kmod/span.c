@@ -12,6 +12,7 @@
 #include "inode.h"
 #include "log.h"
 #include "span.h"
+#include "span_validation.h"
 #include "metadata.h"
 #include "rs.h"
 #include "latch.h"
@@ -779,6 +780,11 @@ static void file_spans_cb_span(void* data, u64 offset, u32 size, u32 crc, u8 sto
     }
     if (ternfs_data_blocks(parity) == 0 || ternfs_data_blocks(parity) > TERNFS_MAX_DATA || ternfs_parity_blocks(parity) > TERNFS_MAX_PARITY) {
         ternfs_error("file=%016llx offset=%llu invalid parity config D=%d (max=%d) P=%d (max=%d)", ctx->ino, offset, ternfs_data_blocks(parity), TERNFS_MAX_DATA, ternfs_parity_blocks(parity), TERNFS_MAX_PARITY);
+        ctx->err = -EIO;
+        return;
+    }
+    if (!ternfs_valid_stripe_size(cell_size, ternfs_data_blocks(parity))) {
+        ternfs_error("file=%016llx offset=%llu stripe size overflows cell_size=%u D=%d", ctx->ino, offset, cell_size, ternfs_data_blocks(parity));
         ctx->err = -EIO;
         return;
     }
