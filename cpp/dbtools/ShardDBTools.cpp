@@ -6,12 +6,15 @@
 
 #include <chrono>
 #include <filesystem>
+#include <fcntl.h>
+#include <linux/fs.h>
 #include <random>
 #include <cstdint>
 #include <optional>
 #include <memory>
 #include <regex>
 #include <rocksdb/db.h>
+#include <rocksdb/env.h>
 #include <rocksdb/slice.h>
 #include <rocksdb/utilities/checkpoint.h>
 #include <rocksdb/write_batch.h>
@@ -19,6 +22,8 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
+#include <sys/syscall.h>
+#include <unistd.h>
 
 #include "Bincode.hpp"
 #include "BlockServicesCacheDB.hpp"
@@ -938,7 +943,7 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     };
 
     if (fs::exists(checkpointPath)) {
-        cleanupCheckpoint();
+        throw TERN_EXCEPTION("Checkpoint %s already exists; preserve it and inspect the interrupted cleanup before retrying", checkpointPath);
     }
 
     {
@@ -1054,10 +1059,19 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     }
 
     srcDb.close();
+    ROCKS_DB_CHECKED(dstDb.db()->FlushWAL(true));
     dstDb.close();
 
     LOG_INFO(env, "Replacing %s with cleaned checkpoint...", dbPath);
-    fs::remove_all(dbPath);
-    fs::rename(checkpointPath, dbPath);
+    auto parentPath = fs::path(dbPath).parent_path();
+    std::unique_ptr<rocksdb::Directory> parent;
+    ROCKS_DB_CHECKED(rocksdb::Env::Default()->NewDirectory(parentPath.empty() ? "." : parentPath.string(), &parent));
+    // Keep a complete DB at dbPath throughout replacement. On failure or
+    // interruption, preserve both paths for inspection rather than deleting one.
+    if (syscall(SYS_renameat2, AT_FDCWD, dbPath.c_str(), AT_FDCWD, checkpointPath.c_str(), RENAME_EXCHANGE) != 0) {
+        throw SYSCALL_EXCEPTION("exchanging %s and %s", dbPath, checkpointPath);
+    }
+    ROCKS_DB_CHECKED(parent->Fsync());
+    fs::remove_all(checkpointPath);
     LOG_INFO(env, "Clean complete: %s", dbPath);
 }
