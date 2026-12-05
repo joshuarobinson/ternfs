@@ -749,6 +749,7 @@ struct CrossRegionWaitInfo {
 };
 
 struct ShardWriter : Loop {
+    friend struct ShardCrossRegionCleanupTest;
 private:
     const std::string _basePath;
     ShardShared& _shared;
@@ -1507,6 +1508,9 @@ public:
                 _inFlightEntries.clear();
                 _proxyCatchupRequests.clear();
                 _inFlightRequestKeys.clear();
+                _waitStateRequests.clear();
+                _crossRegionWaitResponses.clear();
+                _waitReqIdToResponseId.clear();
                 _proxyShardRequests.clear();
                 _proxiedResponses.clear();
                 for(auto& entry : _catchupWindow) {
