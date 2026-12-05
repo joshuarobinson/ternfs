@@ -142,6 +142,7 @@ TEST_CASE("LogsDBStandAloneLeader") {
     auto err = db->appendEntries(entries);
     db->processIncomingMessages(inReq, inResp);
     REQUIRE(err == TernError::NO_ERROR);
+    REQUIRE(db->isLeader());
     for(size_t i = 0; i < entries.size(); ++i) {
         REQUIRE(entries[i].idx == readUpTo + i + 1);
     }
@@ -209,4 +210,107 @@ TEST_CASE("EmptyLogsDBLeaderElection") {
             LeaderToken(ReplicaId(0), Epoch(1)));
     }
     REQUIRE(replicaIds.empty());
+}
+
+TEST_CASE("LogsDB drops leader state when accepting remote replication") {
+    bool receiveWrite = false;
+    SUBCASE("LOG_WRITE") { receiveWrite = true; }
+    SUBCASE("RELEASE") {}
+
+    _setCurrentTime(TernTime(1));
+    TempLogsDB db(LogLevel::LOG_ERROR, 0, 0, false, true, false);
+    std::vector<LogsDBRequest> inReq;
+    std::vector<LogsDBResponse> inResp;
+    std::vector<LogsDBRequest*> outReq;
+    std::vector<LogsDBResponse> outResp;
+    _setCurrentTime(ternNow() + LogsDB::LEADER_INACTIVE_TIMEOUT + 1_ms);
+    db->processIncomingMessages(inReq, inResp);
+    REQUIRE(db->isLeader());
+    db->getOutgoingMessages(outReq, outResp);
+
+    std::vector<LogsDBLogEntry> entries{initEntry(0, "pending")};
+    REQUIRE(db->appendEntries(entries) == TernError::NO_ERROR);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE(outReq.size() == LogsDB::REPLICA_COUNT - 1);
+    for (auto* request : outReq) {
+        REQUIRE(request->msg.body.kind() == LogMessageKind::LOG_WRITE);
+    }
+    REQUIRE(db->getLastReleased() == LogIdx(0));
+
+    // Rejected stale traffic must leave the current leader intact.
+    auto& stale = inReq.emplace_back();
+    stale.replicaId = ReplicaId(1);
+    stale.msg.id = 10;
+    auto& staleWrite = stale.msg.body.setLogWrite();
+    staleWrite.token = LeaderToken(ReplicaId(1), Epoch(0));
+    staleWrite.idx = LogIdx(1);
+    staleWrite.lastReleased = LogIdx(0);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE(db->isLeader());
+    REQUIRE(outResp.size() == 1);
+    REQUIRE(outResp[0].msg.body.getLogWrite().result == TernError::LEADER_PREEMPTED);
+
+    // This replica did not participate in the remote leader's election.
+    auto& remote = inReq.emplace_back();
+    remote.replicaId = ReplicaId(1);
+    remote.msg.id = 11;
+    auto token = LeaderToken(ReplicaId(1), Epoch(2));
+    if (receiveWrite) {
+        auto& write = remote.msg.body.setLogWrite();
+        write.token = token;
+        write.idx = LogIdx(1);
+        write.lastReleased = LogIdx(0);
+        write.value.els = initEntry(1, "remote").value;
+    } else {
+        auto& release = remote.msg.body.setRelease();
+        release.token = token;
+        release.lastReleased = LogIdx(0);
+    }
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE_FALSE(db->isLeader());
+    REQUIRE(outReq.empty());
+    REQUIRE(db->appendEntries(entries) == TernError::LEADER_PREEMPTED);
+
+    // Neither pending writes nor release requests should be retried after step-down.
+    _setCurrentTime(ternNow() + LogsDB::SEND_RELEASE_INTERVAL + 1_ms);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE(outReq.empty());
+}
+
+TEST_CASE("LogsDB can restart an election after accepting remote replication") {
+    _setCurrentTime(TernTime(1));
+    TempLogsDB db(LogLevel::LOG_ERROR);
+    std::vector<LogsDBRequest> inReq;
+    std::vector<LogsDBResponse> inResp;
+    std::vector<LogsDBRequest*> outReq;
+    std::vector<LogsDBResponse> outResp;
+    _setCurrentTime(ternNow() + LogsDB::LEADER_INACTIVE_TIMEOUT + 1_ms);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE(outReq.size() == LogsDB::REPLICA_COUNT - 1);
+
+    auto& remote = inReq.emplace_back();
+    remote.replicaId = ReplicaId(1);
+    remote.msg.id = 12;
+    auto& release = remote.msg.body.setRelease();
+    release.token = LeaderToken(ReplicaId(1), Epoch(2));
+    release.lastReleased = LogIdx(0);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE(outReq.empty());
+
+    _setCurrentTime(ternNow() + LogsDB::LEADER_INACTIVE_TIMEOUT + 1_ms);
+    db->processIncomingMessages(inReq, inResp);
+    db->getOutgoingMessages(outReq, outResp);
+    REQUIRE_FALSE(db->isLeader());
+    REQUIRE(outReq.size() == LogsDB::REPLICA_COUNT - 1);
+    for (auto* request : outReq) {
+        REQUIRE(request->msg.body.kind() == LogMessageKind::NEW_LEADER);
+        REQUIRE(request->msg.body.getNewLeader().nomineeToken ==
+                LeaderToken(ReplicaId(0), Epoch(3)));
+    }
 }
