@@ -6,15 +6,12 @@
 
 #include <chrono>
 #include <filesystem>
-#include <fcntl.h>
-#include <linux/fs.h>
 #include <random>
 #include <cstdint>
 #include <optional>
 #include <memory>
 #include <regex>
 #include <rocksdb/db.h>
-#include <rocksdb/env.h>
 #include <rocksdb/slice.h>
 #include <rocksdb/utilities/checkpoint.h>
 #include <rocksdb/write_batch.h>
@@ -22,8 +19,6 @@
 #include <vector>
 #include <iostream>
 #include <fstream>
-#include <sys/syscall.h>
-#include <unistd.h>
 
 #include "Bincode.hpp"
 #include "BlockServicesCacheDB.hpp"
@@ -936,14 +931,19 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     Env env(logger, xmon, "ShardDBTools");
 
     std::string checkpointPath = dbPath + "_clean";
+    std::string backupPath = dbPath + "_old";
 
     const auto cleanupCheckpoint = [&checkpointPath]() {
         std::error_code ec;
         fs::remove_all(checkpointPath, ec);
     };
 
-    if (fs::exists(checkpointPath)) {
-        throw TERN_EXCEPTION("Checkpoint %s already exists; preserve it and inspect the interrupted cleanup before retrying", checkpointPath);
+    // Leftovers can only come from an interrupted run and may be the only
+    // complete copy of the data, so never delete them.
+    for (const auto& leftover : {checkpointPath, backupPath}) {
+        if (fs::exists(leftover)) {
+            throw TERN_EXCEPTION("%s already exists; inspect the interrupted cleanup and restore or remove it before retrying", leftover);
+        }
     }
 
     {
@@ -1062,16 +1062,16 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     ROCKS_DB_CHECKED(dstDb.db()->FlushWAL(true));
     dstDb.close();
 
-    LOG_INFO(env, "Replacing %s with cleaned checkpoint...", dbPath);
-    auto parentPath = fs::path(dbPath).parent_path();
-    std::unique_ptr<rocksdb::Directory> parent;
-    ROCKS_DB_CHECKED(rocksdb::Env::Default()->NewDirectory(parentPath.empty() ? "." : parentPath.string(), &parent));
-    // Keep a complete DB at dbPath throughout replacement. On failure or
-    // interruption, preserve both paths for inspection rather than deleting one.
-    if (syscall(SYS_renameat2, AT_FDCWD, dbPath.c_str(), AT_FDCWD, checkpointPath.c_str(), RENAME_EXCHANGE) != 0) {
-        throw SYSCALL_EXCEPTION("exchanging %s and %s", dbPath, checkpointPath);
+    // Move the original aside rather than deleting it first, so a complete copy
+    // exists at every point. If interrupted between the renames, both
+    // directories are left in place for the operator.
+    LOG_INFO(env, "Replacing %s with cleaned checkpoint (original kept as %s until done)...", dbPath, backupPath);
+    fs::rename(dbPath, backupPath);
+    fs::rename(checkpointPath, dbPath);
+    std::error_code ec;
+    fs::remove_all(backupPath, ec);
+    if (ec) {
+        LOG_ERROR(env, "Clean complete, but could not remove original %s: %s", backupPath, ec.message());
     }
-    ROCKS_DB_CHECKED(parent->Fsync());
-    fs::remove_all(checkpointPath);
     LOG_INFO(env, "Clean complete: %s", dbPath);
 }

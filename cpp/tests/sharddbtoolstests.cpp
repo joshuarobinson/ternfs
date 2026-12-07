@@ -88,6 +88,32 @@ TEST_CASE("Interrupted shard cleanup preserves the recovery checkpoint") {
     }
 }
 
+TEST_CASE("Shard cleanup refuses to run over a leftover original backup") {
+    // State after an interrupted publish: the original was moved aside and the
+    // cleaned copy was not (or only partly) moved into place.
+    CleanupTestDir dir;
+    auto dbPath = dir.path + "/db";
+    auto backupPath = dbPath + "_old";
+    {
+        auto backup = dir.open(backupPath, true);
+        REQUIRE(backup->db()->Put({}, "marker", "original database").ok());
+    }
+    {
+        auto current = dir.open(dbPath, true);
+        REQUIRE(current->db()->Put({}, "marker", "cleaned database").ok());
+    }
+
+    CHECK_THROWS_AS(ShardDBTools::cleanBlockServicesToFiles(dbPath), TernException);
+    CHECK_FALSE(fs::exists(dbPath + "_clean"));
+    std::string value;
+    auto backup = dir.open(backupPath);
+    REQUIRE(backup->db()->Get({}, "marker", &value).ok());
+    CHECK(value == "original database");
+    auto current = dir.open(dbPath);
+    REQUIRE(current->db()->Get({}, "marker", &value).ok());
+    CHECK(value == "cleaned database");
+}
+
 TEST_CASE("Shard cleanup publishes the cleaned database and can run again") {
     CleanupTestDir dir;
     auto dbPath = dir.path + "/db";
@@ -103,6 +129,7 @@ TEST_CASE("Shard cleanup publishes the cleaned database and can run again") {
     for (int attempt = 0; attempt < 2; ++attempt) {
         REQUIRE_NOTHROW(ShardDBTools::cleanBlockServicesToFiles(dbPath));
         CHECK_FALSE(fs::exists(dbPath + "_clean"));
+        CHECK_FALSE(fs::exists(dbPath + "_old"));
         auto cleaned = dir.open(dbPath);
         std::string value;
         REQUIRE(cleaned->db()->Get({}, "marker", &value).ok());
