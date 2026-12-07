@@ -10,6 +10,9 @@ target_link_libraries(tests PRIVATE core shard cdc crc32c)
 add_executable(shardsnapshottests shardsnapshottests.cpp doctest.h)
 target_link_libraries(shardsnapshottests PRIVATE core shard)
 
+add_executable(shardrequestcleanuptests shardrequestcleanuptests.cpp doctest.h)
+target_link_libraries(shardrequestcleanuptests PRIVATE core shard)
+
 add_executable(logsdbtests logsdbtests.cpp doctest.h)
 target_link_libraries(logsdbtests PRIVATE core)
 

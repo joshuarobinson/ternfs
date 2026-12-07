@@ -1505,6 +1505,7 @@ public:
             } else {
                 LOG_INFO(_env, "We are no longer leader in LogsDB");
                 _inFlightEntries.clear();
+                _logIdToShardRequest.clear();
                 _proxyCatchupRequests.clear();
                 _inFlightRequestKeys.clear();
                 _proxyShardRequests.clear();
