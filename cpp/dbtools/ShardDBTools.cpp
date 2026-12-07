@@ -931,14 +931,19 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     Env env(logger, xmon, "ShardDBTools");
 
     std::string checkpointPath = dbPath + "_clean";
+    std::string backupPath = dbPath + "_old";
 
     const auto cleanupCheckpoint = [&checkpointPath]() {
         std::error_code ec;
         fs::remove_all(checkpointPath, ec);
     };
 
-    if (fs::exists(checkpointPath)) {
-        cleanupCheckpoint();
+    // Leftovers can only come from an interrupted run and may be the only
+    // complete copy of the data, so never delete them.
+    for (const auto& leftover : {checkpointPath, backupPath}) {
+        if (fs::exists(leftover)) {
+            throw TERN_EXCEPTION("%s already exists; inspect the interrupted cleanup and restore or remove it before retrying", leftover);
+        }
     }
 
     {
@@ -1054,10 +1059,19 @@ void ShardDBTools::cleanBlockServicesToFiles(const std::string& dbPath) {
     }
 
     srcDb.close();
+    ROCKS_DB_CHECKED(dstDb.db()->FlushWAL(true));
     dstDb.close();
 
-    LOG_INFO(env, "Replacing %s with cleaned checkpoint...", dbPath);
-    fs::remove_all(dbPath);
+    // Move the original aside rather than deleting it first, so a complete copy
+    // exists at every point. If interrupted between the renames, both
+    // directories are left in place for the operator.
+    LOG_INFO(env, "Replacing %s with cleaned checkpoint (original kept as %s until done)...", dbPath, backupPath);
+    fs::rename(dbPath, backupPath);
     fs::rename(checkpointPath, dbPath);
+    std::error_code ec;
+    fs::remove_all(backupPath, ec);
+    if (ec) {
+        LOG_ERROR(env, "Clean complete, but could not remove original %s: %s", backupPath, ec.message());
+    }
     LOG_INFO(env, "Clean complete: %s", dbPath);
 }
