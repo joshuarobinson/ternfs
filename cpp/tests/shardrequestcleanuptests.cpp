@@ -83,13 +83,13 @@ TEST_CASE("A reused log index answers the new request after leadership loss") {
     REQUIRE(logsDB.getLastReleased() == LogIdx(0));
 
     // A higher-term leader discards the uncommitted entry and its client request.
-    LogsDBRequest preempt;
+    std::vector<LogsDBRequest> preemption;
+    auto& preempt = preemption.emplace_back();
     preempt.replicaId = 1;
     preempt.msg.id = 1;
     auto& confirm = preempt.msg.body.setNewLeaderConfirm();
     confirm.nomineeToken = LeaderToken(ReplicaId(1), Epoch(2));
     confirm.releasedIdx = LogIdx(0);
-    std::vector<LogsDBRequest> preemption{std::move(preempt)};
     REQUIRE(shared.logsDBRequestQueue.push(preemption) == 1);
     writer->step();
     REQUIRE_FALSE(logsDB.isLeader());
